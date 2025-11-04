@@ -1,0 +1,61 @@
+// server.js
+const express = require('express');
+const app = express();
+const port = 3000;
+
+// Dummy game data
+const games = [
+  { id: 1, title: 'The Witcher 3', price: 49.99, description: 'An open-world RPG game' },
+  { id: 2, title: 'Cyberpunk 2077', price: 59.99, description: 'A futuristic open-world RPG' },
+  { id: 3, title: 'Minecraft', price: 19.99, description: 'A sandbox game for creativity' },
+  { id: 4, title: 'Doom Eternal', price: 39.99, description: 'A fast-paced first-person shooter' }
+];
+
+// Home route: Displays all games
+app.get('/', (req, res) => {
+  res.send('<h1>Welcome to the Game Store</h1><p><a href="/games">View Games</a></p>');
+});
+
+// List all games
+app.get('/games', (req, res) => {
+  let gameListHTML = '<h1>Game List</h1>';
+  games.forEach(game => {
+    gameListHTML += `<p><a href="/game/${game.id}">${game.title}</a> - $${game.price}</p>`;
+  });
+  gameListHTML += '<p><a href="/">Back to Home</a></p>';
+  res.send(gameListHTML);
+});
+
+// Game detail route: Shows game details
+app.get('/game/:id', (req, res) => {
+  const gameId = parseInt(req.params.id);
+  const game = games.find(g => g.id === gameId);
+
+  if (game) {
+    res.send(`
+      <h1>${game.title}</h1>
+      <p>${game.description}</p>
+      <p>Price: $${game.price}</p>
+      <p><a href="/games">Back to Games List</a></p>
+    `);
+  } else {
+    res.status(404).send('<h1>Game Not Found</h1><p><a href="/games">Back to Games List</a></p>');
+  }
+});
+
+// Simple "Add to Cart" functionality (for now just displays a message)
+app.get('/add-to-cart/:id', (req, res) => {
+  const gameId = parseInt(req.params.id);
+  const game = games.find(g => g.id === gameId);
+
+  if (game) {
+    res.send(`<h1>${game.title} has been added to your cart</h1><p><a href="/games">Back to Games List</a></p>`);
+  } else {
+    res.status(404).send('<h1>Game Not Found</h1><p><a href="/games">Back to Games List</a></p>');
+  }
+});
+
+// Start server
+app.listen(port, () => {
+  console.log(`Game Store app listening at http://localhost:${port}`);
+});
